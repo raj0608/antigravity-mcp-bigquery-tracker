@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Tracker</title>
+    
+    <!-- Meta tags for SEO and Rich Preview -->
+    <meta name="description" content="Stay up to date with the latest Google Cloud BigQuery features, deprecations, and fixes. Filter, search, and share updates on X/Twitter.">
+    <meta name="theme-color" content="#1a202c">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styleheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Brand Header -->
+        <header class="app-header">
+            <div class="brand-section">
+                <div class="logo-wrapper">
+                    <!-- BigQuery custom modern SVG logo -->
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" fill="url(#grad1)" />
+                        <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="url(#grad2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="grad1" x1="2" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#3b82f6" />
+                                <stop offset="1" stop-color="#8b5cf6" />
+                            </linearGradient>
+                            <linearGradient id="grad2" x1="2" y1="12" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#60a5fa" />
+                                <stop offset="1" stop-color="#a78bfa" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>BigQuery</h1>
+                    <span class="sub-logo-text">Release Notes Tracker</span>
+                </div>
+            </div>
+            
+            <!-- App Description -->
+            <p class="header-desc">
+                Real-time tracking of updates, enhancements, and deprecations in Google Cloud BigQuery.
+            </p>
+
+            <!-- Control Box: Refresh, Filter, Statistics -->
+            <div class="control-box">
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                    <svg id="spinner-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+                    </svg>
+                    <span>Fetch Latest</span>
+                </button>
+                <div id="status-badge" class="status-badge cached">
+                    <span class="dot"></span>
+                    <span class="status-text">Checking...</span>
+                </div>
+            </div>
+            
+            <div class="search-filter-section">
+                <div class="search-wrapper">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search features, tags, SQL..." autocomplete="off">
+                    <button id="clear-search" class="clear-btn" style="display: none;">&times;</button>
+                </div>
+
+                <div class="filter-group">
+                    <div class="filter-label">Filter by type:</div>
+                    <div class="filter-tags">
+                        <button class="tag-filter active" data-type="all">All</button>
+                        <button class="tag-filter" data-type="Feature">Feature</button>
+                        <button class="tag-filter" data-type="Fix">Fix</button>
+                        <button class="tag-filter" data-type="Change">Change</button>
+                        <button class="tag-filter" data-type="Deprecated">Deprecated</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats card -->
+            <div class="stats-panel">
+                <div class="stat-item">
+                    <span id="stat-total-count" class="stat-num">0</span>
+                    <span class="stat-label">Total Updates</span>
+                </div>
+                <div class="stat-item">
+                    <span id="stat-features-count" class="stat-num">0</span>
+                    <span class="stat-label">Features</span>
+                </div>
+                <div class="stat-item">
+                    <span id="stat-fixes-count" class="stat-num">0</span>
+                    <span class="stat-label">Fixes</span>
+                </div>
+            </div>
+
+            <footer class="app-footer-credit">
+                <p>Designed for developers to track, analyze, and share Google Cloud updates.</p>
+            </footer>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="feed-content">
+            <!-- Loading and empty states -->
+            <div id="loading-state" class="state-container">
+                <div class="custom-loader"></div>
+                <p>Retrieving Google Cloud BigQuery release feed...</p>
+            </div>
+
+            <div id="empty-state" class="state-container" style="display: none;">
+                <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <h3>No updates match your filters</h3>
+                <p>Try modifying your search query or choosing another category.</p>
+                <button id="reset-filters-btn" class="btn btn-secondary">Reset Filters</button>
+            </div>
+
+            <!-- Feed Container -->
+            <div id="feed-container" class="feed-grid">
+                <!-- Dynamically populated via script -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Twitter/X Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Draft Tweet</h3>
+                <button id="close-modal" class="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Customize your post before sharing it on X (Twitter). We have parsed the update and pre-filled standard details.</p>
+                
+                <div class="source-update-preview">
+                    <span id="modal-update-type" class="badge">Feature</span>
+                    <span id="modal-update-date" class="date">July 15, 2026</span>
+                    <div id="modal-update-snippet" class="snippet">...</div>
+                </div>
+
+                <div class="textarea-wrapper">
+                    <textarea id="tweet-textarea" rows="6" maxlength="280"></textarea>
+                    <div class="char-count-box">
+                        <span id="char-count">0</span>/280
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button id="cancel-tweet" class="btn btn-secondary">Cancel</button>
+                    <button id="share-tweet-btn" class="btn btn-x">
+                        <!-- X (Twitter) Logo SVG -->
+                        <svg viewBox="0 0 24 24" class="x-logo" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                        </svg>
+                        Post on X
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="toast" style="display: none;">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="/static/script.js"></script>
+</body>
+</html>
